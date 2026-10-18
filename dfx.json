@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "canisters": {
+    "prize": { "type": "motoko", "main": "src/main.mo" },
+    "mock_ledger": { "type": "motoko", "main": "src/mock_ledger.mo" }
+  }
+}
