@@ -9,6 +9,7 @@ import Text "mo:base/Text";
 import Array "mo:base/Array";
 import Result "mo:base/Result";
 import Cycles "mo:base/ExperimentalCycles";
+import Debug "mo:base/Debug";
 
 persistent actor PrizeEscrow {
   type Account = { owner : Principal; subaccount : ?Blob };
@@ -216,6 +217,17 @@ persistent actor PrizeEscrow {
       owed = o + fee * n; fee; cycles = Cycles.balance(); ceiling; cap;
       jalca = Principal.toText(jalca); ledger = Principal.toText(ledgerId);
     });
+  };
+
+  // ---------- JALCA or controller: read-only funds check ----------
+  // Update call (not query) because it asks the ledger for the ICP balance.
+  // Moves no funds and changes no state.
+  public shared ({ caller }) func balances() : async { icpE8s : Nat; cycles : Nat } {
+    if (caller != jalca and not Principal.isController(caller)) {
+      Debug.trap("unauthorized");
+    };
+    let icp = await ledger().icrc1_balance_of({ owner = self(); subaccount = null });
+    { icpE8s = icp; cycles = Cycles.balance() };
   };
 
   public shared query ({ caller }) func listPayments() : async [Payment] {
