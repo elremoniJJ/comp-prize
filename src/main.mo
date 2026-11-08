@@ -10,6 +10,7 @@ import Array "mo:base/Array";
 import Result "mo:base/Result";
 import Cycles "mo:base/ExperimentalCycles";
 import Debug "mo:base/Debug";
+import Error "mo:base/Error";
 
 persistent actor PrizeEscrow {
   type Account = { owner : Principal; subaccount : ?Blob };
@@ -228,6 +229,41 @@ persistent actor PrizeEscrow {
     };
     let icp = await ledger().icrc1_balance_of({ owner = self(); subaccount = null });
     { icpE8s = icp; cycles = Cycles.balance() };
+  };
+
+  // ---------- Controller-only: send cycles to the other JALCA canisters ----------
+  // Moves CYCLES only. It never touches ICP, payments or config. Cycles sent out
+  // cannot be taken back, so there are four safety rails:
+  //   1. only a controller can call it;
+  //   2. the target must be one of the two hard-coded JALCA canisters;
+  //   3. one call may send at most MAX_SEND_CYCLES;
+  //   4. the balance must stay at or above RESERVE_CYCLES afterwards.
+  let ESCROW_CANISTER : Principal = Principal.fromText("oqybv-uyaaa-aaaac-bf5oq-cai");
+  let NFT_CANISTER : Principal = Principal.fromText("23quc-cyaaa-aaaac-bfvia-cai");
+  let MAX_SEND_CYCLES : Nat = 20_000_000_000_000;  // 20 T per call
+  let RESERVE_CYCLES : Nat = 8_000_000_000_000;    // never drop below 8 T
+
+  type ManagementCanister = actor {
+    deposit_cycles : shared { canister_id : Principal } -> async ();
+  };
+
+  public shared ({ caller }) func sendCycles(to : Principal, amount : Nat) : async Result.Result<Nat, Text> {
+    if (not Principal.isController(caller)) return #err("unauthorized");
+    if (to != ESCROW_CANISTER and to != NFT_CANISTER) return #err("target not allowed");
+    if (amount == 0 or amount > MAX_SEND_CYCLES) return #err("amount outside limits");
+    if (busy) return #err("busy, retry");
+    if (Cycles.balance() < amount + RESERVE_CYCLES) return #err("would drop below reserve");
+    busy := true;
+    let ic : ManagementCanister = actor "aaaaa-aa";
+    let result = try {
+      Cycles.add<system>(amount);
+      await ic.deposit_cycles({ canister_id = to });
+      #ok(Cycles.balance());
+    } catch (e) {
+      #err("deposit failed: " # Error.message(e));
+    };
+    busy := false;
+    result;
   };
 
   public shared query ({ caller }) func listPayments() : async [Payment] {
