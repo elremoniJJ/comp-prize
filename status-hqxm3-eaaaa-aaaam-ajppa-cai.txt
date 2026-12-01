@@ -1,0 +1,19 @@
+Canister status call result for hqxm3-eaaaa-aaaam-ajppa-cai.
+Status: Running
+Controllers: dfkp3-j2dl2-pnxbv-5dluz-n5a2m-rjjcm-6ztki-5wain-y2zhz-3otwj-oqe hptl6-tqed6-6n3xt-ed7mo-mcsop-yquko-lbhii-je7yn-j4i5t-pjsw4-5ae
+Memory allocation: 0 Bytes
+Compute allocation: 0 %
+Freezing threshold: 2_592_000 Seconds
+Idle cycles burned per day: 1_011_028_924 Cycles
+Memory Size: 5_754_998 Bytes
+Balance: 40_029_327_583_562 Cycles
+Reserved: 0 Cycles
+Reserved cycles limit: 5_000_000_000_000 Cycles
+Wasm memory limit: 3_221_225_472 Bytes
+Wasm memory threshold: 0 Bytes
+Module hash: 0xe5f4fdace43a9bf984d061a81de606f8a106dcbee77442c3dcb1017eea392e8e
+Number of queries: 0
+Instructions spent in queries: 0
+Total query request payload size: 0 Bytes
+Total query response payload size: 0 Bytes
+Log visibility: controllers

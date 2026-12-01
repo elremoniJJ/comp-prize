@@ -1,0 +1,15 @@
+(
+  vec {
+    record {
+      status = variant { paid };
+      memo = blob "prize:1793491200000000000:1";
+      note = "";
+      createdAt = 1_793_595_610_220_851_187 : nat64;
+      rank = 1 : nat;
+      recipient = principal "g2pdm-hmunr-5miqy-43zdt-fxmqu-yrqli-kqsjh-pusdw-gctym-kzi5w-4qe";
+      competition = 1_793_491_200_000_000_000 : nat;
+      block = opt (39_977_558 : nat);
+      amount = 250_000_000 : nat;
+    };
+  },
+)
